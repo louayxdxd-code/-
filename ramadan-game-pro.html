@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لعبة رمضان</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@600&display=swap');
+
+body{
+  margin:0;
+  font-family:'Cairo',sans-serif;
+  background:radial-gradient(circle at top,#1a1a40,#000);
+  color:#fff;height:100vh;overflow:hidden
+}
+.center{
+  height:100%;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center
+}
+h1,h2{text-shadow:0 0 15px gold}
+button{
+  background:gold;border:0;border-radius:25px;
+  padding:12px 30px;font-size:18px;margin:8px;cursor:pointer
+}
+input{
+  padding:12px;font-size:18px;border-radius:10px;border:0;text-align:center
+}
+.hidden{display:none}
+.countdown{display:flex;gap:15px;margin:20px 0}
+.box{
+  background:rgba(255,255,255,.15);
+  padding:15px;border-radius:15px;min-width:90px
+}
+#zikrBox{
+  background:rgba(255,255,255,.12);
+  padding:15px;border-radius:15px;margin:15px 0;max-width:320px
+}
+#giftResult{margin-top:10px;color:gold}
+</style>
+</head>
+
+<body>
+<div class="center">
+
+<div id="start">
+  <h1>🌙 لعبة رمضان 🌙</h1>
+  <button onclick="startGame()">ابدأ</button>
+</div>
+
+<div id="nameScreen" class="hidden">
+  <h2>اكتب اسمك</h2>
+  <input id="username" placeholder="اسمك">
+  <br>
+  <button onclick="enterGame()">دخول</button>
+</div>
+
+<div id="game" class="hidden">
+  <h2>🌙 مرحبًا يا <span id="player"></span></h2>
+
+  <div class="countdown">
+    <div class="box"><span id="days">0</span><p>أيام</p></div>
+    <div class="box"><span id="hours">0</span><p>ساعات</p></div>
+    <div class="box"><span id="minutes">0</span><p>دقائق</p></div>
+    <div class="box"><span id="seconds">0</span><p>ثواني</p></div>
+  </div>
+
+  <div id="zikrBox">
+    <h3>🕌 ذكر اليوم</h3>
+    <p id="zikrText"></p>
+  </div>
+
+  <button onclick="openGift()">🎁 افتح هدية اليوم</button>
+  <div id="giftResult"></div>
+
+  <button onclick="toggleSound()">🔊 تشغيل / إيقاف الصوت</button>
+</div>
+
+</div>
+
+<!-- 🎵 الأغنية الرمضانية -->
+<audio id="nasheed" loop>
+  <!-- يمكنك تغيير الرابط لأي أغنية MP3 -->
+  <source src="https://cdn.pixabay.com/download/audio/2023/03/02/audio_8a6c2d5c4b.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const azkar=[
+"سبحان الله وبحمده","لا إله إلا الله",
+"اللهم بلغنا رمضان","اللهم اغفر لنا","اللهم تقبل منا"
+];
+const gifts=[
+"⭐ 10 حسنات","🌙 دعاء مستجاب",
+"🕌 أجر قيام","✨ نور في القلب","🎉 فرحة رمضانية"
+];
+
+function startGame(){
+  start.classList.add("hidden");
+  nameScreen.classList.remove("hidden");
+}
+function enterGame(){
+  let name=username.value;
+  if(!name) return alert("اكتب اسمك");
+  player.innerText=name;
+  nameScreen.classList.add("hidden");
+  game.classList.remove("hidden");
+  nasheed.play(); // تشغيل الأغنية
+  dailyZikr(); countdown();
+}
+function countdown(){
+  let ramadan=new Date("2026-02-17").getTime();
+  setInterval(()=>{
+    let d=ramadan-Date.now();
+    days.innerText=Math.floor(d/(1000*60*60*24));
+    hours.innerText=Math.floor((d/(1000*60*60))%24);
+    minutes.innerText=Math.floor((d/(1000*60))%60);
+    seconds.innerText=Math.floor((d/1000)%60);
+  },1000);
+}
+function dailyZikr(){
+  zikrText.innerText=azkar[new Date().getDate()%azkar.length];
+}
+function openGift(){
+  let t=new Date().toDateString();
+  if(localStorage.getItem("giftDate")===t){
+    giftResult.innerText="❌ فتحت هدية اليوم مسبقًا";return;
+  }
+  giftResult.innerText=gifts[Math.floor(Math.random()*gifts.length)];
+  localStorage.setItem("giftDate",t);
+}
+function toggleSound(){
+  nasheed.paused?nasheed.play():nasheed.pause();
+}
+</script>
+</body>
+</html>
